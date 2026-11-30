@@ -70,7 +70,11 @@ for (const file of walk(DIST)) {
   const homeAssets = `<link rel="stylesheet" href="/assets/css/home.css?v=${ver('assets/css/home.css')}">\n<link rel="stylesheet" href="/assets/css/acabamento.css?v=${ver('assets/css/acabamento.css')}">\n<script src="/assets/js/home.js?v=${ver('assets/js/home.js')}" defer></script>\n`;
   // Home: dados da empresa para o Google e as IAs (Organization + WebSite)
   const extraHome = path === '/' ? { head_extra: blog.jsonLdTag({ '@context': 'https://schema.org', ...blog.organizacao(SITE), email: 'contato.agenticalab@gmail.com', description: 'Agentes de IA que executam etapas repetitivas da operação de Donos de Negócio, dentro das ferramentas que a equipe já usa.', areaServed: 'BR', knowsLanguage: 'pt-BR' }) + '\n' + blog.jsonLdTag({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'AgenticaLab', url: SITE + '/', inLanguage: 'pt-BR', publisher: { '@id': `${SITE}/#organizacao` } }) } : {};
-  writeFileSync(file, path === '/' ? page(fonte, path, extraHome).replace('</head>', homeAssets + '</head>') : page(fonte, path, extraHome));
+  // Páginas que usam o visual da Home: a própria Home e as que têm "estilo: home" no bloco de configuração (ex.: /advocacia/)
+  const usaHome = path === '/' || /^home$/i.test(fmSrc?.meta.estilo || '');
+  // "css: nome" e "js: nome" no bloco de configuração carregam /assets/css/nome.css e /assets/js/nome.js só nessa página, depois dos demais (ajustes locais, ex.: ajustes-advocacia)
+  const proprio = (fmSrc?.meta.css ? `<link rel="stylesheet" href="/assets/css/${fmSrc.meta.css}.css?v=${ver('assets/css/' + fmSrc.meta.css + '.css')}">\n` : '') + (fmSrc?.meta.js ? `<script src="/assets/js/${fmSrc.meta.js}.js?v=${ver('assets/js/' + fmSrc.meta.js + '.js')}" defer></script>\n` : '');
+  writeFileSync(file, page(fonte, path, extraHome).replace('</head>', (usaHome ? homeAssets : '') + proprio + '</head>'));
   if (!rel.endsWith('404.html')) urls.push(path);
 }
 
