@@ -1,4 +1,4 @@
-/* Ajustes da página /advocacia/ a partir da avaliação de layout (29/11/2026). Só carrega nesta página ("js: ajustes-advocacia"). */
+/* Ajustes das páginas de profissão (/advocacia/, /arquitetura/), vindos da avaliação de layout (29/11/2026). Só carrega nelas ("js: ajustes-profissao"). */
 (() => {
   // Link "Pular para o conteúdo": o primeiro item que o Tab alcança.
   const main = document.querySelector('main');
