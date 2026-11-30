@@ -83,3 +83,4 @@ p,li{text-wrap:pretty}
 /* Fonte citada em letra miúda, sem link de saída (página de vendas não manda o visitante embora) */
 .head > p sup{font-size:.7em;line-height:0;color:#B7AAC4}
 .head > p .fonte{display:block;margin-top:10px;font-size:12px;line-height:1.4;color:#B7AAC4}
+.head > p .dado{color:#F4F2F7;font-weight:700}
