@@ -79,3 +79,7 @@ p,li{text-wrap:pretty}
 @media (prefers-reduced-transparency:reduce){.lh-tags li{backdrop-filter:none;-webkit-backdrop-filter:none;background:#1E1E25}}
 @media (prefers-contrast:more){.card,.pn,.b6 .bx,.pn-card{border-color:#B7AAC4}.lh-tags li{background:#1E1E25;backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){.ar .bar i,.days i,.b3 .ag-modes li::before{transform:none;opacity:1;transition:none}}
+
+/* Fonte citada em letra miúda, sem link de saída (página de vendas não manda o visitante embora) */
+.head > p sup{font-size:.7em;line-height:0;color:#B7AAC4}
+.head > p .fonte{display:block;margin-top:10px;font-size:12px;line-height:1.4;color:#B7AAC4}
