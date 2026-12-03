@@ -9,7 +9,7 @@ categoria: operacoes
 tags: [produtividade, tarefas repetitivas, agentes de ia, dono de negócio]
 capa: /assets/img/blog/expediente-invisivel-capa.jpg
 capa_alt: Profissional segurando uma pilha de pastas e cadernos
-draft: true
+draft: false
 faq:
   - q: Quanto tempo o pequeno empresário gasta com burocracia?
     a: Em média 9 horas por semana, ou 468 horas por ano, segundo estudo da Bridge Research para o Nu Empresas com 1.200 donos de pequenos negócios, publicado em outubro de 2026. Em escritórios e consultórios a média é de 8 horas.
