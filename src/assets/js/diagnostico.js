@@ -19,7 +19,7 @@
   const STEPS = [
     { k: 'negocio', f: 0, tag: 'Segmento', q: 'Qual é o seu negócio?', sub: 'Escolha a opção que mais se parece com a sua empresa.', o: [
       ['advocacia', 'Advocacia', 2], ['engenharia-arquitetura', 'Engenharia ou arquitetura', 2], ['agencia-viagens', 'Agência de viagens', 2],
-      ['clinica', 'Clínica ou consultório', 2], ['loja-ecommerce', 'Loja ou e-commerce', 2], ['outro', 'Outro', 1]] },
+      ['clinica', 'Clínica ou consultório', 2], ['contabilidade', 'Contabilidade', 2], ['coach-consultoria', 'Coaching, mentoria ou consultoria', 2], ['loja-ecommerce', 'Loja ou e-commerce', 2], ['outro', 'Outro', 1]] },
     { k: 'papel', f: 0, tag: 'Perfil', q: 'Qual é o seu papel no negócio?', sub: 'Assim a conversa já começa com a pessoa certa.', o: [
       ['dono', 'Sócio ou dono', 3], ['gestor', 'Gerente ou líder', 2], ['autonomo', 'Autônomo', 2], ['colaborador', 'Colaborador', 0]] },
     { k: 'faturamento', f: 0, tag: 'Faturamento', q: 'Quanto o negócio fatura por mês, em média?', sub: 'Serve só para indicar o tamanho certo de solução.', cols: 1, o: [
