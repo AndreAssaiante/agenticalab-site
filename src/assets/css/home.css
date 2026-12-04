@@ -426,3 +426,8 @@
 /* (mantidos ao tirar o card do Atlas e a caixa O resultado do bloco dos times) */
 .b6 .row .tag{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
 .vs-end b{color:#F4F2F7}
+
+/* Bloco 8: "Ver um dia real" + link para a página da profissão */
+.b8 .card-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:16px}.b8 .card-acts .dia{margin-top:0}
+.pg-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#D9D4E0;font:700 13.5px var(--font-body);text-decoration:underline;text-decoration-color:#FFFFFF33;text-underline-offset:4px;transition:color .3s,text-decoration-color .3s}
+.pg-link span{color:#FF6B2C;transition:transform .3s}.pg-link:hover{color:#fff;text-decoration-color:#FF6B2C}.pg-link:hover span{transform:translateX(4px)}
