@@ -84,3 +84,18 @@ p,li{text-wrap:pretty}
 .head > p sup{font-size:.7em;line-height:0;color:#B7AAC4}
 .head > p .fonte{display:block;margin-top:10px;font-size:12px;line-height:1.4;color:#B7AAC4}
 .head > p .dado{color:#F4F2F7;font-weight:700}
+
+/* Bloco "O problema" (07/12/2026): título na linha de cima; texto à esquerda e os números com fonte à direita, no lugar do espaço vazio. */
+.head.hp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(40px,7vw,112px);row-gap:28px;align-items:center}
+.head.hp > div:first-child{grid-column:1/-1}
+.head.hp > p{max-width:520px}
+.nums{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;border-top:1px solid var(--line)}
+.nums li{display:contents}
+.nums b,.nums span{padding-block:22px;border-bottom:1px solid var(--line)}
+.nums b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:clamp(44px,4.6vw,72px);line-height:.9;letter-spacing:-.045em;color:#F4F2F7;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nums .al b{color:#FF6B2C}
+.nums span{align-self:center;font-size:16px;line-height:1.45;color:#B7AAC4;max-width:34ch;text-wrap:pretty}
+.nums sup{font-size:.7em;line-height:0;margin-left:2px}
+.nums:has(li:only-child) b{font-size:clamp(64px,8vw,120px)}
+.nums:has(li:only-child) span{font-size:18px;color:#F4F2F7}
+@media (max-width:900px){.head.hp{grid-template-columns:1fr}.nums b{font-size:clamp(40px,12vw,56px)}.nums:has(li:only-child) b{font-size:clamp(56px,16vw,88px)}}
