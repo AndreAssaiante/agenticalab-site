@@ -143,8 +143,8 @@ function listas(base, lista, cat) {
       ? { titulo_pagina: `${cat.nome} · Blog AgenticaLab${sufixo}`, descricao: `Artigos da AgenticaLab sobre agentes de IA em ${cat.nome.toLowerCase()} para pequenas e médias empresas.`, crumbs: crumbsBlog(cat.nome), kicker: 'Blog · Categoria', h1: `${blog.esc(cat.nome)}<span>.</span>`, lead: `Agentes de IA aplicados a ${cat.nome.toLowerCase()}: casos, passo a passo e o que medir antes e depois.`, aviso: '', conteudo }
       : { titulo_pagina: `Blog · AgenticaLab${sufixo}`, descricao: 'Conteúdos da AgenticaLab sobre agentes de IA na operação de pequenas e médias empresas: atendimento, comercial, marketing e gestão.', crumbs: crumbsBlog(), kicker: 'Blog', h1: 'Agentes de IA <span>na prática.</span>', lead: 'Como pequenas e médias empresas colocam agentes para trabalhar no atendimento, no comercial, no marketing e na gestão. Casos, passo a passo e o que medir antes e depois.', aviso: naLista.length ? (rascunhos.length ? '<p class="blog-soon">Prévia: os artigos com o selo Rascunho ainda não estão publicados.</p>' : '') : '<p class="blog-soon">Os primeiros artigos estão sendo preparados.</p>', conteudo };
     const vazia = !!cat && !lista.length;
-    emitir(path, fillHtml(tplBlog, v), { head_extra: blog.headLista(SITE, path, cat?.nome, { noindex: vazia }) });
-    if (n === 1 && !vazia) urls.push(path);
+    emitir(path, fillHtml(tplBlog, v), { head_extra: blog.headLista(SITE, path, cat?.nome, { noindex: vazia || (RASCUNHOS && !publicados.some(p => !cat || p.categoria === cat.slug)) }) });
+    if (n === 1 && !vazia && (publicados.some(p => !cat || p.categoria === cat.slug) || !RASCUNHOS)) urls.push(path);
   }
 }
 
@@ -161,8 +161,9 @@ for (const p of todosPosts) {
   p.html = semLinkMorto(p.html);
   const rel = blog.relacionados(p, publicados);
   const v = {
-    titulo_pagina: `${p.titulo} · AgenticaLab`, descricao: p.descricao, titulo: p.titulo, autor: p.autor,
+    titulo_pagina: p.seoTitulo, descricao: p.descricao, titulo: p.titulo, subhead: p.subhead, autor: p.autor,
     cat_slug: p.cat.slug, cat_nome: p.cat.nome, data_iso: p.data.slice(0, 10), data_br: blog.dataBR(p.data), minutos: p.minutos,
+    byline: `<p class="post-byline">${p.rascunho ? 'Texto em revisão · ' : ''}${p.data ? `Publicado em <time datetime="${p.data.slice(0, 10)}">${blog.dataBR(p.data)}</time> · ` : ''}${p.minutos} min de leitura</p>`,
     atualizado: p.atualizado && p.atualizado !== p.data ? ` · Atualizado em <time datetime="${blog.esc(p.atualizado.slice(0, 10))}">${blog.dataBR(p.atualizado)}</time>` : '',
     foto_html: p.foto ? `<figure class="post-foto"><img src="${blog.esc(p.foto)}" alt="${blog.esc(p.fotoAlt)}"></figure>` : '', com_foto: p.foto ? ' com-foto' : '',
     autor_ini: p.autorInfo?.foto ? `<img src="${blog.esc(p.autorInfo.foto)}" alt="">` : blog.esc(p.autor.split(' ').map(x => x[0]).slice(0, 2).join('')),

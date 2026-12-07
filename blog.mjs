@@ -58,7 +58,7 @@ function inline(t) {
   const codes = [];
   t = t.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(esc(c)) - 1}\u0000`);
   t = esc(t)
-    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">')
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" width="1200" height="675" loading="lazy" decoding="async">')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, txt, url) => `<a href="${url}"${/^https?:/.test(url) && !url.includes('agenticalab.com.br') ? ' rel="noopener"' : ''}>${txt}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
@@ -76,11 +76,18 @@ export function markdown(md) {
     if (h) { const n = h[1].length, txt = h[2].trim(), id = idDe(txt); if (n <= 3) toc.push({ n, txt, id }); out.push(`<h${n} id="${id}">${inline(txt)}</h${n}>`); i++; continue; }
     if (/^#\s+/.test(l)) { i++; continue; } // o título (h1) vem do front-matter
     if (/^>\s?/.test(l)) { const buf = []; while (i < L.length && /^>\s?/.test(L[i])) buf.push(L[i++].replace(/^>\s?/, '')); out.push(`<blockquote><p>${inline(buf.join(' '))}</p></blockquote>`); continue; }
+    if (/^\|/.test(l) && i + 1 < L.length && /^\|\s*:?-{3,}/.test(L[i + 1])) {
+      const cells = line => line.replace(/^\||\|$/g, '').split('|').map(x => x.trim());
+      const header = cells(l).map(x => `<th scope="col">${inline(x)}</th>`).join('');
+      i += 2; const rows = [];
+      while (i < L.length && /^\|/.test(L[i])) rows.push(`<tr>${cells(L[i++]).map(x => `<td>${inline(x)}</td>`).join('')}</tr>`);
+      out.push(`<div class="post-table-scroll"><table><thead><tr>${header}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`); continue;
+    }
     if (/^\s*[-*]\s+/.test(l)) { const buf = []; while (i < L.length && /^\s*[-*]\s+/.test(L[i])) buf.push(`<li>${inline(L[i++].replace(/^\s*[-*]\s+/, ''))}</li>`); out.push(`<ul>${buf.join('')}</ul>`); continue; }
     if (/^\s*\d+[.)]\s+/.test(l)) { const buf = []; while (i < L.length && /^\s*\d+[.)]\s+/.test(L[i])) buf.push(`<li>${inline(L[i++].replace(/^\s*\d+[.)]\s+/, ''))}</li>`); out.push(`<ol>${buf.join('')}</ol>`); continue; }
     if (/^(-{3,}|\*{3,})$/.test(l.trim())) { out.push('<hr>'); i++; continue; }
     const buf = [];
-    while (i < L.length && L[i].trim() && !/^(#{1,4}\s|```|>|\s*[-*]\s+|\s*\d+[.)]\s+)/.test(L[i])) buf.push(L[i++].trim());
+    while (i < L.length && L[i].trim() && !/^(#{1,4}\s|```|>|\||\s*[-*]\s+|\s*\d+[.)]\s+)/.test(L[i])) buf.push(L[i++].trim());
     out.push(`<p>${inline(buf.join(' '))}</p>`);
   }
   return { html: out.join('\n'), toc };
@@ -107,6 +114,8 @@ export function lerPosts(root, { incluirRascunhos = false } = {}) {
     const p = {
       arquivo: f,
       titulo: meta.titulo || meta.title,
+      seoTitulo: meta.seo_title || meta.titulo || meta.title,
+      subhead: meta.subhead || meta.descricao || meta.description || '',
       descricao: meta.descricao || meta.description || '',
       data: String(meta.data || meta.date || dataArq || ''),
       atualizado: String(meta.atualizado || meta.updated || ''),
@@ -119,6 +128,7 @@ export function lerPosts(root, { incluirRascunhos = false } = {}) {
       fotoAlt: meta.foto_alt || '',
       imagemAlt: meta.capa_alt || meta.imagem_alt || meta.titulo || '',
       faq: Array.isArray(meta.faq) ? meta.faq.filter(x => x && x.q && x.a) : [],
+      icones: Array.isArray(meta.icones) ? meta.icones : [],
       rascunho: meta.draft === true || meta.rascunho === true,
       slug: slugify(meta.slug || nomeArq.replace(/^\d{4}-\d{2}-\d{2}-/, '')),
       md: body,
@@ -126,14 +136,20 @@ export function lerPosts(root, { incluirRascunhos = false } = {}) {
     const erros = [];
     if (!p.titulo) erros.push('falta "titulo"');
     if (!p.descricao) erros.push('falta "descricao"');
-    if (!/^\d{4}-\d{2}-\d{2}/.test(p.data)) erros.push('falta "data" (AAAA-MM-DD)');
+    // A data editorial é definida no merge; não inventar um dia para publicar.
+    if (p.data && !/^\d{4}-\d{2}-\d{2}$/.test(p.data)) erros.push('data inválida (use AAAA-MM-DD)');
     if (!cats[p.categoria]) erros.push(`categoria "${p.categoria}" não existe (use: ${CATEGORIAS.map(c => c.slug).join(', ')})`);
     p.autorInfo = autores[slugify(p.autor)] || null;
     if (p.autor !== EQUIPE && !p.autorInfo) erros.push(`autor "${p.autor}" não está em data/autores.json (ou use "${EQUIPE}")`);
     if (erros.length) throw new Error(`content/blog/${f}: ${erros.join('; ')}`);
     if (p.rascunho && !incluirRascunhos) continue;
     const { html, toc } = markdown(body);
-    p.html = html; p.toc = toc;
+    let iconIndex = 0;
+    p.html = html.replace(/<h2(\s[^>]*)>([\s\S]*?)<\/h2>/g, (full, attrs, text) => {
+      const icon = p.icones[iconIndex++];
+      return icon ? `<h2${attrs}><img class="post-heading-icon" src="/assets/img/blog/icone-${esc(icon)}.svg" alt="" width="40" height="40" loading="lazy">${text}</h2>` : full;
+    });
+    p.toc = toc;
     p.cat = cats[p.categoria];
     p.minutos = Math.max(1, Math.round(textoPuro(body).split(/\s+/).filter(Boolean).length / 200));
     p.url = `/blog/${p.slug}/`;
@@ -166,7 +182,7 @@ export function sumario(toc) {
   if (toc.filter(t => t.n === 2).length < 2) return '';
   return `<details class="post-toc" open><summary>Neste artigo</summary><nav aria-label="Neste artigo"><ol>${toc.map(t => `<li class="toc-${t.n}"><a href="#${t.id}">${esc(t.txt)}</a></li>`).join('')}</ol></nav></details>`;
 }
-export const faqHtml = faq => faq.length ? `<section class="post-faq" aria-labelledby="perguntas"><h2 id="perguntas">Perguntas frequentes</h2>${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : '';
+export const faqHtml = faq => faq.length ? `<section class="post-faq" aria-labelledby="perguntas"><h2 id="perguntas">Perguntas frequentes</h2>${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${inline(f.a)}</p></details>`).join('')}</section>` : '';
 
 // ---------- metadados para buscadores e IAs ----------
 export const organizacao = SITE => ({ '@type': 'Organization', '@id': `${SITE}/#organizacao`, name: 'AgenticaLab', url: SITE + '/', logo: { '@type': 'ImageObject', url: `${SITE}/assets/brand/vertice.svg` } });
@@ -186,15 +202,15 @@ export function headPost(p, SITE) {
     p.capaGerada ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' : '',
     `<meta property="og:image:alt" content="${esc(p.imagemAlt)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta property="article:published_time" content="${esc(p.data.slice(0, 10))}">`,
+    p.data ? `<meta property="article:published_time" content="${esc(p.data.slice(0, 10))}">` : '',
     p.atualizado ? `<meta property="article:modified_time" content="${esc(p.atualizado.slice(0, 10))}">` : '',
     `<meta property="article:section" content="${esc(p.cat.nome)}">`,
     ...p.tags.map(t => `<meta property="article:tag" content="${esc(t)}">`),
     `<link rel="alternate" type="application/rss+xml" title="Blog AgenticaLab" href="${SITE}/blog/feed.xml">`,
     p.rascunho ? '<meta name="robots" content="noindex,nofollow">' : '',
     jsonLd({
-      '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.titulo, description: p.descricao, image: img,
-      datePublished: p.data.slice(0, 10), dateModified: (p.atualizado || p.data).slice(0, 10), inLanguage: 'pt-BR',
+      '@context': 'https://schema.org', '@type': 'Article', headline: p.titulo, description: p.descricao, image: img,
+      ...(p.data ? { datePublished: p.data.slice(0, 10), dateModified: (p.atualizado || p.data).slice(0, 10) } : {}), inLanguage: 'pt-BR',
       author: p.autorInfo ? pessoa(p.autorInfo, SITE) : org, publisher: org,
       mainEntityOfPage: { '@type': 'WebPage', '@id': url }, articleSection: p.cat.nome, keywords: p.tags.join(', '),
       wordCount: textoPuro(p.md).split(/\s+/).filter(Boolean).length,
@@ -223,7 +239,7 @@ export function headLista(SITE, path, nome, { noindex = false } = {}) {
 
 // ---------- RSS e textos para IAs ----------
 export function rss(posts, SITE) {
-  const itens = posts.slice(0, 50).map(p => `  <item>\n    <title>${esc(p.titulo)}</title>\n    <link>${SITE}${p.url}</link>\n    <guid isPermaLink="true">${SITE}${p.url}</guid>\n    <pubDate>${new Date(p.data.slice(0, 10) + 'T12:00:00-03:00').toUTCString()}</pubDate>\n    <category>${esc(p.cat.nome)}</category>\n    <description>${esc(p.descricao)}</description>\n  </item>`).join('\n');
+  const itens = posts.slice(0, 50).map(p => `  <item>\n    <title>${esc(p.titulo)}</title>\n    <link>${SITE}${p.url}</link>\n    <guid isPermaLink="true">${SITE}${p.url}</guid>\n    ${p.data ? `<pubDate>${new Date(p.data.slice(0, 10) + 'T12:00:00-03:00').toUTCString()}</pubDate>` : ''}\n    <category>${esc(p.cat.nome)}</category>\n    <description>${esc(p.descricao)}</description>\n  </item>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n  <title>Blog AgenticaLab</title>\n  <link>${SITE}/blog/</link>\n  <atom:link href="${SITE}/blog/feed.xml" rel="self" type="application/rss+xml"/>\n  <description>Agentes de IA na prática para pequenas e médias empresas.</description>\n  <language>pt-BR</language>\n${itens}\n</channel>\n</rss>\n`;
 }
 export function llms(SITE, paginas, produtos, posts) {
@@ -241,7 +257,7 @@ export function llms(SITE, paginas, produtos, posts) {
 }
 export function llmsFull(SITE, posts) {
   const partes = ['# AgenticaLab · Blog (texto completo)', '', `> Artigos publicados em ${SITE}/blog/. Cada seção traz o endereço original.`, ''];
-  for (const p of posts) partes.push('---', '', `# ${p.titulo}`, '', `URL: ${SITE}${p.url}`, `Publicado: ${p.data.slice(0, 10)}${p.atualizado ? ` · Atualizado: ${p.atualizado.slice(0, 10)}` : ''}`, `Categoria: ${p.cat.nome}${p.tags.length ? ` · Tags: ${p.tags.join(', ')}` : ''}`, '', `> ${p.descricao}`, '', p.md.trim(), '', ...(p.faq.length ? ['## Perguntas frequentes', '', ...p.faq.flatMap(f => [`**${f.q}**`, '', f.a, ''])] : []));
+  for (const p of posts) partes.push('---', '', `# ${p.titulo}`, '', `URL: ${SITE}${p.url}`, ...(p.data ? [`Publicado: ${p.data.slice(0, 10)}${p.atualizado ? ` · Atualizado: ${p.atualizado.slice(0, 10)}` : ''}`] : []), `Categoria: ${p.cat.nome}${p.tags.length ? ` · Tags: ${p.tags.join(', ')}` : ''}`, '', `> ${p.descricao}`, '', p.md.trim(), '', ...(p.faq.length ? ['## Perguntas frequentes', '', ...p.faq.flatMap(f => [`**${f.q}**`, '', f.a, ''])] : []));
   if (!posts.length) partes.push('Ainda não há artigos publicados.', '');
   return partes.join('\n');
 }
