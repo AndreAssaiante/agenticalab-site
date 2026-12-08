@@ -7,7 +7,7 @@ foto: /assets/img/lider-atlas.jpg
 foto_alt: Dono de negócio de braços cruzados, olhando para a câmera
 categoria: operacoes
 tags: [dono de negócio, delegar, produtividade, agentes de ia, gargalo]
-draft: true
+draft: false
 faq:
   - q: O que significa o dono ser o gargalo do negócio?
     a: Significa que as decisões e as tarefas da empresa dependem dele para andar. Como o tempo do dono é limitado, o ritmo da empresa fica limitado ao que cabe na agenda de uma pessoa.
