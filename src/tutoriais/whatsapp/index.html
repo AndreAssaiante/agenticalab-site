@@ -1,0 +1,34 @@
+<!--
+title: Conectar o WhatsApp pelo número (sem API oficial) · Tutoriais AgenticaLab
+description: Passo a passo para ligar o WhatsApp da empresa à Casa de Agentes como aparelho conectado, pelo código de 8 letras ou pelo QR Code.
+nav:
+noindex: sim
+-->
+<main>
+  <div class="tut-faixa"><div class="wrap"><strong>Token, chave e código são senhas.</strong> Cole só na sua Casa (Configurações &gt; Plugins e integrações) ou na conversa privada com o Atlas. Nunca em grupo, e-mail aberto ou print sem cobrir.</div></div>
+  <section class="page-hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Você está em"><a href="/">Início</a><span aria-hidden="true">/</span><a href="/tutoriais/">Tutoriais</a><span aria-hidden="true">/</span><span aria-current="page">WhatsApp</span></nav>
+      <span class="kicker">Tutorial de conexão</span>
+      <h1>Conectar o <span>WhatsApp.</span></h1>
+      <p class="lead">O jeito rápido: os agentes viram um aparelho conectado ao WhatsApp da empresa, como o WhatsApp Web. Não precisa criar app nem pagar a Meta. Tudo que sai espera o seu sim.</p>
+      <div class="tut-meta"><span><b>Tempo:</b> 3 minutos</span><span><b>Você vai precisar:</b> o celular com o WhatsApp da empresa</span><span><b>Custo:</b> nenhum</span></div>
+    </div>
+  </section>
+  <section class="tut">
+    <div class="wrap">
+      <div class="tut-caixa"><h2>Separe isto antes de começar</h2><ul><li><strong>De preferência, um chip só do negócio.</strong> Este jeito não é a API oficial: o WhatsApp pode bloquear o número que manda mensagem para muita gente de uma vez. Para disparo em volume, use a <a href="/tutoriais/whatsapp-oficial/">API oficial</a>.</li><li><strong>O celular com esse WhatsApp</strong> na mão e com internet.</li><li><strong>O número com DDI e DDD</strong>, só números (por exemplo 5511987654321).</li></ul></div>
+      <ol class="tut-mapa"><li><a href="#conectar">Conectar pelo código</a></li><li><a href="#qr">Se o código falhar: QR Code</a></li><li><a href="#usar">Depois de conectar</a></li></ol>
+      <section class="tut-parte" id="conectar"><span class="kicker">Parte A</span><h2>Conectar pelo código</h2><ol class="tut-passos" start="1" style="--inicio:0"><li><h3>Peça o código na Casa</h3><p>Na sua Casa, abra <strong>Configurações &gt; Plugins e integrações</strong>, clique no cartão <strong>WhatsApp</strong>, digite o número com DDI e DDD e clique em <strong>Receber código</strong>.</p><p class="tut-nota">Prefere pela conversa? Peça ao Atlas "conecta o WhatsApp" e mande o número. Ele pede o seu sim antes de gerar o código.</p></li>
+<li><h3>Digite o código no celular</h3><p>No celular desse número, abra o WhatsApp &gt; <strong>Dispositivos conectados</strong> &gt; <strong>Conectar dispositivo</strong>. Embaixo do leitor de QR, toque em <strong>Conectar com número de telefone</strong> e digite o código de 8 letras que apareceu na Casa.</p><p class="tut-nota atencao">O código vale por cerca de 4 minutos. Se vencer, peça outro.</p></li>
+<li><h3>Espere a confirmação</h3><p>A Casa confere sozinha e mostra <strong>WhatsApp conectado</strong> quando o celular aceitar. No celular, aparece um aparelho novo na lista de dispositivos conectados.</p></li></ol></section>
+<section class="tut-parte" id="qr"><span class="kicker">Parte B</span><h2>Se o código falhar: QR Code</h2><ol class="tut-passos" start="4" style="--inicio:3"><li><h3>Use o QR Code</h3><p>No cartão do WhatsApp, clique em <strong>Usar QR Code</strong>. No celular, abra <strong>Dispositivos conectados &gt; Conectar dispositivo</strong> e aponte a câmera para o QR da tela.</p><p class="tut-nota">O QR vale por uns 40 segundos e a Casa desenha outro sozinha quando vence. Se você digitou o código e deu erro, vá direto para o QR em vez de pedir outro código.</p></li></ol></section>
+<section class="tut-parte" id="usar"><span class="kicker">Parte C</span><h2>Depois de conectar</h2><ol class="tut-passos" start="5" style="--inicio:4"><li><h3>Teste</h3><p>Peça ao Atlas: "resume as últimas mensagens do grupo da equipe" ou "manda um oi para o meu número". Antes de enviar, ele mostra a mensagem e espera o seu sim.</p></li>
+<li><h3>Ligue um agente para responder sozinho (opcional)</h3><p>Quer que um agente responda leads no privado ou fique num grupo? Peça ao Atlas, por exemplo: "liga a VitorIA para responder os leads no privado". Ele confirma com você antes de ligar.</p><p class="tut-nota">Os agentes só leem uma conversa quando você ou o time pedem. Mensagem que chega só vira conversa com um agente no grupo ou no privado em que você ligou um.</p></li>
+<li><h3>Para trocar de número</h3><p>No cartão do WhatsApp, clique em <strong>Desconectar este número</strong> e conecte o novo. No celular, o aparelho some da lista de dispositivos conectados.</p></li></ol></section>
+      <section class="tut-parte" id="erros"><span class="kicker">Se der erro</span><h2>Erros comuns</h2><table class="tut-tabela"><thead><tr><th>O que aparece</th><th>Por quê</th><th>Como resolver</th></tr></thead><tbody><tr><td data-r="O que aparece">O código não aparece</td><td data-r="Por quê">A ponte do WhatsApp na VPS está desligada</td><td data-r="Como resolver">Peça ao Atlas para conferir; se ele pedir, rode <code>arsenal whatsapp</code> no terminal da VPS</td></tr><tr><td data-r="O que aparece">Digitei o código e deu erro</td><td data-r="Por quê">Código vencido ou digitado com o número errado</td><td data-r="Como resolver">Use o QR Code (passo 4)</td></tr><tr><td data-r="O que aparece">"Conectar com número de telefone" não aparece</td><td data-r="Por quê">WhatsApp desatualizado</td><td data-r="Como resolver">Atualize o WhatsApp na loja do celular</td></tr><tr><td data-r="O que aparece">Desconectou sozinho</td><td data-r="Por quê">O celular ficou muitos dias sem internet ou o aparelho foi removido</td><td data-r="Como resolver">Conecte de novo pelo cartão</td></tr><tr><td data-r="O que aparece">Número bloqueado</td><td data-r="Por quê">Muitas mensagens para quem não tem o número salvo</td><td data-r="Como resolver">Use um chip só do negócio e, para volume, a <a href="/tutoriais/whatsapp-oficial/">API oficial</a></td></tr></tbody></table></section>
+      <div class="tut-ajuda"><h2>Travou em algum passo?</h2><p>Escreva para o Atlas na conversa da sua Casa dizendo em qual passo parou. Se mandar print, cubra antes o token, a chave e os códigos. Ele confere o que falta e diz o próximo passo.</p><p style="margin-top:12px"><a href="/tutoriais/">Ver todos os tutoriais</a></p></div>
+    </div>
+  </section>
+</main>
