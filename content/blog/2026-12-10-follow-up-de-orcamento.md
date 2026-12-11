@@ -7,7 +7,7 @@ foto: /assets/img/area-comercial.jpg
 foto_alt: Profissional mostrando o celular e um relatório de vendas
 categoria: comercial
 tags: [follow-up, orçamento, vendas, agentes de ia, dono de negócio]
-draft: true
+draft: false
 faq:
   - q: O que é follow-up de orçamento?
     a: É o retorno organizado ao cliente depois que a proposta foi enviada. Em vez de esperar a resposta, a empresa faz contatos combinados, em dias definidos, até o cliente dizer sim, não ou agora não.
